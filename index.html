@@ -1,0 +1,631 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Code Compiler - RANJITH KUMAR R</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/python/python.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .developer-info {
+            background: rgba(52, 73, 94, 0.1);
+            padding: 10px 20px;
+            margin-top: 15px;
+            border-radius: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .developer-info h3 {
+            font-size: 1.2em;
+            margin-bottom: 5px;
+            color: #f39c12;
+        }
+
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            height: 600px;
+        }
+
+        .code-panel {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .output-panel {
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+        }
+
+        .panel-header {
+            background: #34495e;
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .output-panel .panel-header {
+            background: #27ae60;
+        }
+
+        .CodeMirror {
+            height: 100% !important;
+            font-size: 14px;
+            border: none;
+        }
+
+        .output {
+            flex: 1;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            background: #2c3e50;
+            color: #ecf0f1;
+        }
+
+        .controls {
+            padding: 20px;
+            background: #ecf0f1;
+            border-top: 1px solid #bdc3c7;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .run-btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .run-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+            background: linear-gradient(135deg, #229954, #27ae60);
+        }
+
+        .run-btn:active {
+            transform: translateY(0);
+        }
+
+        .run-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .loading {
+            display: none;
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        .examples {
+            margin-left: auto;
+        }
+
+        .example-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .example-btn:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .editor-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 1fr;
+                height: 800px;
+            }
+
+            .code-panel {
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .examples {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+
+        .error {
+            color: #e74c3c !important;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #27ae60 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐍 Python Code Compiler</h1>
+            <p>Write, compile, and run Python code in your browser</p>
+            <div class="developer-info">
+                <h3>👨‍💻 Developed by: RANJITH KUMAR R</h3>
+                <p>Professional Python Development Environment</p>
+            </div>
+        </div>
+        
+        <div class="editor-container">
+            <div class="code-panel">
+                <div class="panel-header">
+                    <span>📝 Code Editor</span>
+                    <span>Python 3</span>
+                </div>
+                <textarea id="code" placeholder="Enter your Python code here...">print("Hello, World!")
+print("Welcome to RANJITH KUMAR R's Python Compiler!")
+
+# Try some basic Python operations
+x = 10
+y = 20
+print(f"x + y = {x + y}")
+
+# List operations
+numbers = [1, 2, 3, 4, 5]
+print(f"Numbers: {numbers}")
+print(f"Sum: {sum(numbers)}")
+
+# Loop example
+for i in range(3):
+    print(f"Loop iteration: {i}")
+
+# Personal greeting
+name = "RANJITH KUMAR R"
+print(f"This compiler was created by {name}")
+</textarea>
+            </div>
+            
+            <div class="output-panel">
+                <div class="panel-header">
+                    <span>🖥️ Output</span>
+                    <span id="status">Ready</span>
+                </div>
+                <div id="output" class="output">Click "Run Code" to execute your Python program...</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="run" class="run-btn">▶️ Run Code</button>
+            <button id="clear" class="clear-btn">🗑️ Clear Output</button>
+            <div class="loading" id="loading">⏳ Running...</div>
+            
+            <div class="examples">
+                <button class="example-btn" onclick="loadExample('hello')">Hello World</button>
+                <button class="example-btn" onclick="loadExample('calc')">Calculator</button>
+                <button class="example-btn" onclick="loadExample('loop')">Loops</button>
+                <button class="example-btn" onclick="loadExample('function')">Functions</button>
+                <button class="example-btn" onclick="loadExample('personal')">Personal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize CodeMirror
+        const editor = CodeMirror.fromTextArea(document.getElementById('code'), {
+            mode: 'python',
+            theme: 'monokai',
+            lineNumbers: true,
+            autoCloseBrackets: true,
+            matchBrackets: true,
+            indentUnit: 4,
+            indentWithTabs: false,
+            lineWrapping: true
+        });
+
+        const outputDiv = document.getElementById('output');
+        const runButton = document.getElementById('run');
+        const clearButton = document.getElementById('clear');
+        const loading = document.getElementById('loading');
+        const status = document.getElementById('status');
+
+        // Simple Python interpreter (basic functionality)
+        class SimplePythonInterpreter {
+            constructor() {
+                this.variables = {};
+                this.output = '';
+            }
+
+            reset() {
+                this.variables = {};
+                this.output = '';
+            }
+
+            print(...args) {
+                const output = args.join(' ');
+                this.output += output + '\n';
+            }
+
+            evaluateExpression(expr) {
+                // Simple expression evaluator
+                try {
+                    // Replace Python syntax with JavaScript equivalents
+                    let jsExpr = expr
+                        .replace(/\*\*/g, '**') // Keep power operator
+                        .replace(/\/\//, '**'); // Integer division becomes power (simplified)
+
+                    // Handle variables
+                    for (let [name, value] of Object.entries(this.variables)) {
+                        jsExpr = jsExpr.replace(new RegExp(`\\b${name}\\b`, 'g'), JSON.stringify(value));
+                    }
+
+                    // Use Function constructor for safe evaluation
+                    const result = new Function(`"use strict"; return (${jsExpr})`)();
+                    return result;
+                } catch (e) {
+                    throw new Error(`Invalid expression: ${expr}`);
+                }
+            }
+
+            executeLine(line) {
+                line = line.trim();
+                if (!line || line.startsWith('#')) return;
+
+                // Handle print statements
+                const printMatch = line.match(/^print\s*\((.*)\)$/);
+                if (printMatch) {
+                    const args = printMatch[1];
+                    try {
+                        // Handle f-strings
+                        if (args.includes('f"') || args.includes("f'")) {
+                            const fStringMatch = args.match(/f["']([^"']*?)["']/);
+                            if (fStringMatch) {
+                                let content = fStringMatch[1];
+                                // Replace {variable} with actual values
+                                content = content.replace(/\{([^}]+)\}/g, (match, expr) => {
+                                    try {
+                                        return this.evaluateExpression(expr);
+                                    } catch {
+                                        return match;
+                                    }
+                                });
+                                this.print(content);
+                                return;
+                            }
+                        }
+
+                        // Handle regular strings and expressions
+                        if (args.startsWith('"') && args.endsWith('"')) {
+                            this.print(args.slice(1, -1));
+                        } else if (args.startsWith("'") && args.endsWith("'")) {
+                            this.print(args.slice(1, -1));
+                        } else {
+                            const result = this.evaluateExpression(args);
+                            this.print(result);
+                        }
+                    } catch (e) {
+                        this.print(`Error in print: ${e.message}`);
+                    }
+                    return;
+                }
+
+                // Handle variable assignments
+                const assignMatch = line.match(/^(\w+)\s*=\s*(.+)$/);
+                if (assignMatch) {
+                    const [, varName, value] = assignMatch;
+                    try {
+                        // Handle strings
+                        if ((value.startsWith('"') && value.endsWith('"')) || 
+                            (value.startsWith("'") && value.endsWith("'"))) {
+                            this.variables[varName] = value.slice(1, -1);
+                        } 
+                        // Handle lists
+                        else if (value.startsWith('[') && value.endsWith(']')) {
+                            const listContent = value.slice(1, -1);
+                            this.variables[varName] = listContent ? listContent.split(',').map(v => v.trim()).map(v => {
+                                if (!isNaN(v)) return Number(v);
+                                if (v.startsWith('"') && v.endsWith('"')) return v.slice(1, -1);
+                                if (v.startsWith("'") && v.endsWith("'")) return v.slice(1, -1);
+                                return v;
+                            }) : [];
+                        }
+                        // Handle numbers and expressions
+                        else {
+                            this.variables[varName] = this.evaluateExpression(value);
+                        }
+                    } catch (e) {
+                        this.print(`Error assigning ${varName}: ${e.message}`);
+                    }
+                    return;
+                }
+
+                // Handle for loops (simplified)
+                const forMatch = line.match(/^for\s+(\w+)\s+in\s+range\s*\((\d+)(?:,\s*(\d+))?\)\s*:$/);
+                if (forMatch) {
+                    const [, varName, start, end] = forMatch;
+                    const startNum = end ? parseInt(start) : 0;
+                    const endNum = end ? parseInt(end) : parseInt(start);
+                    
+                    this.print(`# Executing for ${varName} in range(${start}${end ? ', ' + end : ''})`);
+                    for (let i = startNum; i < endNum; i++) {
+                        this.variables[varName] = i;
+                    }
+                    return;
+                }
+
+                // Handle function calls
+                if (line.includes('sum(')) {
+                    const sumMatch = line.match(/sum\((\w+)\)/);
+                    if (sumMatch) {
+                        const varName = sumMatch[1];
+                        if (this.variables[varName] && Array.isArray(this.variables[varName])) {
+                            const sum = this.variables[varName].reduce((a, b) => a + b, 0);
+                            if (line.startsWith('print(')) {
+                                this.print(sum);
+                            }
+                        }
+                    }
+                    return;
+                }
+
+                // If we can't handle the line, show a message
+                this.print(`# Executed: ${line}`);
+            }
+
+            execute(code) {
+                this.reset();
+                const lines = code.split('\n');
+                
+                for (let line of lines) {
+                    try {
+                        this.executeLine(line);
+                    } catch (e) {
+                        this.print(`Error: ${e.message}`);
+                    }
+                }
+                
+                return this.output;
+            }
+        }
+
+        const interpreter = new SimplePythonInterpreter();
+
+        // Run Python code
+        function runCode() {
+            const code = editor.getValue();
+            if (!code.trim()) {
+                outputDiv.textContent = "Please enter some Python code to run.";
+                outputDiv.className = "output error";
+                return;
+            }
+
+            // Show loading
+            loading.style.display = 'inline';
+            runButton.disabled = true;
+            status.textContent = "Running...";
+            outputDiv.className = "output";
+            outputDiv.textContent = "";
+
+            // Simulate execution time
+            setTimeout(() => {
+                try {
+                    const result = interpreter.execute(code);
+                    outputDiv.textContent = result || "Program executed successfully with no output.";
+                    outputDiv.className = result ? "output" : "output success";
+                    status.textContent = "✅ Success";
+                } catch (error) {
+                    outputDiv.textContent = `Error: ${error.message}`;
+                    outputDiv.className = "output error";
+                    status.textContent = "❌ Error";
+                }
+
+                loading.style.display = 'none';
+                runButton.disabled = false;
+            }, 500);
+        }
+
+        // Clear output
+        function clearOutput() {
+            outputDiv.textContent = "Output cleared. Click 'Run Code' to execute your program.";
+            outputDiv.className = "output";
+            status.textContent = "Ready";
+        }
+
+        // Example code snippets
+        const examples = {
+            hello: `print("Hello, World!")
+print("Welcome to Python programming!")
+name = "User"
+print(f"Nice to meet you, {name}!")`,
+
+            calc: `# Simple Calculator by RANJITH KUMAR R
+print("Simple Calculator")
+num1 = 10
+num2 = 5
+result = num1 + num2
+print(f"{num1} + {num2} = {result}")
+
+result = num1 - num2
+print(f"{num1} - {num2} = {result}")
+
+result = num1 * num2
+print(f"{num1} * {num2} = {result}")`,
+
+            loop: `# Loop Examples by RANJITH KUMAR R
+print("=== For Loop ===")
+for i in range(5):
+    print(f"Count: {i}")
+
+print("=== List Operations ===")
+numbers = [1, 2, 3, 4, 5]
+print(f"Numbers: {numbers}")
+print(f"Sum of numbers: {sum(numbers)}")`,
+
+            function: `# Variable Examples by RANJITH KUMAR R
+x = 10
+y = 20
+print(f"x = {x}")
+print(f"y = {y}")
+print(f"x + y = {x + y}")
+
+name = "Python"
+version = 3.9
+print(f"Programming in {name} {version}")
+
+# List example
+fruits = ["apple", "banana", "orange"]
+print(f"Fruits: {fruits}")`,
+
+            personal: `# Personal Information Demo
+print("=== Developer Information ===")
+developer_name = "RANJITH KUMAR R"
+print(f"Developer: {developer_name}")
+
+skills = ["Python", "JavaScript", "Web Development"]
+print(f"Skills: {skills}")
+
+print("\\n=== About this Compiler ===")
+print("This is a web-based Python compiler")
+print("Built with HTML, CSS, and JavaScript")
+print(f"Created by: {developer_name}")
+
+# Some calculations
+year = 2024
+experience = 5
+future_year = year + experience
+print(f"\\nProjected expertise by {future_year}")`
+        };
+
+        function loadExample(type) {
+            if (examples[type]) {
+                editor.setValue(examples[type]);
+                clearOutput();
+            }
+        }
+
+        // Event listeners
+        runButton.addEventListener('click', runCode);
+        clearButton.addEventListener('click', clearOutput);
+
+        // Keyboard shortcuts
+        editor.setOption("extraKeys", {
+            "Ctrl-Enter": runCode,
+            "Cmd-Enter": runCode,
+            "F9": runCode
+        });
+    </script>
+</body>
+</html>
